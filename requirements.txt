@@ -1,0 +1,5 @@
+sentence-transformers
+pymupdf
+
+# RAG mode (vector store; LLM calls use only the standard library)
+chromadb

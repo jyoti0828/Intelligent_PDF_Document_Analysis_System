@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+venv/
+.venv/
+
+# Output files (keep .gitkeep, ignore actual outputs)
+output/*.json
+!output/.gitkeep
+
+# Input PDFs (large binary files)
+input/*.pdf
+input_pdfs/*.pdf
+
+# Model cache
+.cache/
+sentence_transformers/
+
+# RAG vector index
+.rag_index/

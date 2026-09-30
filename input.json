@@ -1,0 +1,14 @@
+{
+  "persona": {
+    "role": "Software Engineer"
+  },
+  "job_to_be_done": {
+    "task": "Understand the hackathon challenge requirements and evaluation criteria"
+  },
+  "documents": [
+    {
+      "filename": "adobe_india_hackathon_challenge_doc.pdf",
+      "title": "Adobe Hackathon Challenge"
+    }
+  ]
+}
