@@ -27,6 +27,10 @@ Intelligent_PDF_Document_Analysis_System/
 │   ├── main.py
 │   └── requirements.txt
 │
+├── assets/                 # README screenshots
+│   ├── round-1a-output.png
+│   └── round-1b-output.png
+│
 ├── input/                  # Input PDFs for Round 1A
 ├── input_pdfs/             # Input PDFs for Round 1B
 └── output/                 # Generated JSON outputs
@@ -75,6 +79,10 @@ Uses a hybrid rule-based approach combining typography, layout features, and lan
   ]
 }
 ```
+
+### Round 1A – Sample Output
+
+![Round 1A Output](assets/round-1a-output.png)
 
 ---
 
@@ -139,6 +147,10 @@ Acts as an intelligent document analyst. Given a persona and a job-to-be-done, t
   ]
 }
 ```
+
+### Round 1B – Sample Output
+
+![Round 1B Output](assets/round-1b-output.png)
 
 ---
 
