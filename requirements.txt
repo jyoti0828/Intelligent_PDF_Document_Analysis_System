@@ -1,5 +1,5 @@
-sentence-transformers
-pymupdf
+# Round 1A - PDF Outline Extractor
+PyMuPDF==1.22.5
 
-# RAG mode (vector store; LLM calls use only the standard library)
-chromadb
+# Round 1B - Persona-Driven Document Intelligence
+sentence-transformers

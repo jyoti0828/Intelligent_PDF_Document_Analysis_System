@@ -13,18 +13,10 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Install base dependencies
+# Install project dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
-
-# Install RAG dependencies
-COPY rag/requirements.txt /tmp/rag-requirements.txt
-RUN pip install --no-cache-dir -r /tmp/rag-requirements.txt
-
-# Install LangChain dependencies
-COPY rag/requirements-langchain.txt /tmp/rag-langchain-requirements.txt
-RUN pip install --no-cache-dir -r /tmp/rag-langchain-requirements.txt
 
 # Copy project
 COPY . .

@@ -16,6 +16,3 @@ input_pdfs/*.pdf
 # Model cache
 .cache/
 sentence_transformers/
-
-# RAG vector index
-.rag_index/

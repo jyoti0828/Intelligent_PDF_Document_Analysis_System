@@ -2,16 +2,22 @@
 
 A unified solution for the **Adobe Hackathon 2025**, combining both rounds of the PDF intelligence challenge into a single cohesive system.
 
+The system provides two PDF analysis capabilities:
+
+- **Round 1A:** PDF Hierarchical Outline Extractor
+- **Round 1B:** Persona-Driven Document Intelligence
+
 ---
 
 ## 📦 Project Structure
 
-```
+```text
 Intelligent_PDF_Document_Analysis_System/
+│
 ├── run.py                  # Unified entry point
-├── Dockerfile              # Single Docker image for both modes
-├── requirements.txt        # Combined dependencies
-├── input.json              # Persona + job definition (Round 1B)
+├── Dockerfile              # Docker configuration
+├── requirements.txt        # Project dependencies
+├── input.json              # Persona and job definition (Round 1B)
 │
 ├── round_1a/               # Round 1A: PDF Outline Extractor
 │   ├── extract_outline.py
@@ -21,20 +27,9 @@ Intelligent_PDF_Document_Analysis_System/
 │   ├── main.py
 │   └── requirements.txt
 │
-├── rag/                    # RAG mode: question answering over PDFs
-│   ├── chunking.py         # PyMuPDF extraction + page-aware chunking
-│   ├── embeddings.py       # Sentence-Transformers embedder
-│   ├── vector_store.py     # ChromaDB (persistent)
-│   ├── retriever.py        # top-k retrieval
-│   ├── prompt.py           # grounded prompt template
-│   ├── llm.py              # Ollama / Gemini / OpenAI backends
-│   ├── pipeline.py         # index -> retrieve -> generate -> sources
-│   └── cli.py              # `--mode rag` front end
-├── tests/test_rag.py       # offline tests (no model / API needed)
-│
 ├── input/                  # Input PDFs for Round 1A
 ├── input_pdfs/             # Input PDFs for Round 1B
-└── output/                 # Output JSONs
+└── output/                 # Generated JSON outputs
 ```
 
 ---
@@ -43,17 +38,18 @@ Intelligent_PDF_Document_Analysis_System/
 
 ### Overview
 
-Transforms PDFs into clean, structured outlines by extracting the **title** and **hierarchical headings (H1, H2, H3)**.
+Transforms PDF documents into structured outlines by extracting the document title and hierarchical headings (H1, H2, H3).
 
-Uses a hybrid rule-based method combining typography, layout features, and language cues — no models, no OCR, fully offline.
+Uses a hybrid rule-based approach combining typography, layout features, and language cues without requiring machine learning models or OCR.
 
 ### Key Features
 
 - Title extraction
-- H1 / H2 / H3 heading detection (font size + boldness + indentation + position)
+- H1, H2, and H3 heading detection
+- Font size, boldness, indentation, and position analysis
 - Multilingual support (Japanese, Arabic, German, Cyrillic)
-- Noise removal: filters footers, URLs, bullets, page numbers
-- Processes 50-page PDFs in under 10 seconds on CPU
+- Noise removal, including footers, URLs, bullets, and page numbers
+- CPU-based PDF processing
 
 ### Output Format
 
@@ -61,9 +57,21 @@ Uses a hybrid rule-based method combining typography, layout features, and langu
 {
   "title": "Document Title",
   "outline": [
-    { "level": "H1", "text": "Main Section", "page": 1 },
-    { "level": "H2", "text": "Subsection", "page": 2 },
-    { "level": "H3", "text": "Detail", "page": 3 }
+    {
+      "level": "H1",
+      "text": "Main Section",
+      "page": 1
+    },
+    {
+      "level": "H2",
+      "text": "Subsection",
+      "page": 2
+    },
+    {
+      "level": "H3",
+      "text": "Detail",
+      "page": 3
+    }
   ]
 }
 ```
@@ -74,22 +82,26 @@ Uses a hybrid rule-based method combining typography, layout features, and langu
 
 ### Overview
 
-Acts as an intelligent document analyst: given a **persona** and a **job-to-be-done**, it extracts and ranks the most relevant sections from a collection of PDFs using semantic similarity.
+Acts as an intelligent document analyst. Given a persona and a job-to-be-done, the system extracts and ranks the most relevant sections from a collection of PDF documents using semantic similarity.
 
 ### Key Features
 
-- Embedding-based relevance ranking via `multi-qa-MiniLM-L6-cos-v1`
-- Works across domains: academic papers, textbooks, business reports
-- Outputs ranked sections + contextual sub-section snippets
-- Processes 3–5 PDFs in under 60 seconds on CPU
+- Embedding-based relevance ranking using `multi-qa-MiniLM-L6-cos-v1`
+- Supports multiple PDF documents
+- Works across domains such as academic papers, textbooks, and business reports
+- Generates ranked sections and contextual subsection analysis
 
 ### Input Format (`input.json`)
 
 ```json
 {
   "documents": [
-    { "filename": "doc1.pdf" },
-    { "filename": "doc2.pdf" }
+    {
+      "filename": "doc1.pdf"
+    },
+    {
+      "filename": "doc2.pdf"
+    }
   ],
   "persona": {
     "role": "Investment Analyst"
@@ -132,164 +144,143 @@ Acts as an intelligent document analyst: given a **persona** and a **job-to-be-d
 
 ## 🚀 Usage
 
-### Option 1: Run directly with Python
+### Prerequisites
 
-**Install dependencies:**
+- Python 3.11
+- pip
+- Docker (optional)
+
+### Option 1: Run Directly with Python
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/jyoti0828/Intelligent_PDF_Document_Analysis_System.git
+
+cd Intelligent_PDF_Document_Analysis_System
+```
+
+**2. Create and activate a virtual environment**
+
+Windows:
+
+```powershell
+python -m venv venv
+venv\Scripts\activate
+```
+
+Linux/macOS:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+**3. Install dependencies**
+
 ```bash
 pip install -r requirements.txt
 ```
 
-**Round 1A — Extract PDF outline:**
+**4. Round 1A — Extract PDF outlines**
+
+Place PDF documents inside the `input/` directory.
+
 ```bash
 python run.py --mode outline --input ./input --output ./output
-# Optional: add --debug for verbose output
 ```
 
-**Round 1B — Persona-driven analysis:**
+Optional debug mode:
+
 ```bash
-python run.py --mode persona \
-  --input_json ./input.json \
-  --input_dir ./input_pdfs \
-  --output ./output/output.json
+python run.py --mode outline --input ./input --output ./output --debug
 ```
+
+**5. Round 1B — Persona-driven document analysis**
+
+Place PDF documents inside `input_pdfs/`.
+
+Configure `input.json` with the persona, job-to-be-done, and document filenames.
+
+Run:
+
+```bash
+python run.py --mode persona --input_json ./input.json --input_dir ./input_pdfs --output ./output/output.json
+```
+
+The generated analysis will be saved to the specified output JSON file.
 
 ---
 
-### Option 2: Run via Docker
+### Option 2: Run Using Docker
 
-**Build:**
+**1. Build the Docker image**
+
 ```bash
 docker build --platform linux/amd64 -t pdf-analysis-system .
 ```
 
-**Round 1A:**
+**2. Round 1A — PDF outline extraction**
+
 ```bash
 docker run --rm \
-  -v $(pwd)/input:/app/input \
-  -v $(pwd)/output:/app/output \
+  -v "$(pwd)/input:/app/input" \
+  -v "$(pwd)/output:/app/output" \
   --network none \
   pdf-analysis-system
 ```
 
-**Round 1B:**
+**3. Round 1B — Persona-driven analysis**
+
 ```bash
 docker run --rm \
-  -v $(pwd)/input.json:/app/input.json \
-  -v $(pwd)/input_pdfs:/app/input_pdfs \
-  -v $(pwd)/output:/app/output \
-  --network none \
+  -v "$(pwd)/input.json:/app/input.json" \
+  -v "$(pwd)/input_pdfs:/app/input_pdfs" \
+  -v "$(pwd)/output:/app/output" \
   pdf-analysis-system \
-  python round_1b/main.py \
-    --input_json /app/input.json \
-    --input_dir /app/input_pdfs \
-    --output /app/output/output.json
+  python run.py \
+  --mode persona \
+  --input_json /app/input.json \
+  --input_dir /app/input_pdfs \
+  --output /app/output/output.json
 ```
 
 ---
 
-## ⚙️ Constraints Met
+## ⚙️ Constraints
 
-| Constraint | Round 1A | Round 1B |
-|---|---|---|
-| Offline (no internet) | ✅ | ✅ |
-| CPU only | ✅ | ✅ |
-| AMD64 compatible | ✅ | ✅ |
-| Model size ≤ 1GB | ✅ (no model) | ✅ (~90MB) |
-| Processing time | ≤10s / 50 pages | ≤60s / 3–5 PDFs |
-| Docker ready | ✅ | ✅ |
+| Constraint             | Round 1A     | Round 1B                    |
+| ---------------------- | ------------ | --------------------------- |
+| Offline execution      | Yes          | Requires model availability |
+| CPU execution          | Yes          | Yes                         |
+| AMD64 compatibility    | Yes          | Yes                         |
+| Machine learning model | Not required | `multi-qa-MiniLM-L6-cos-v1` |
+| Docker support         | Yes          | Yes                         |
 
 ---
 
 ## 🛠️ Tech Stack
 
-- Python 3.9
-- [PyMuPDF](https://pymupdf.readthedocs.io/) — PDF parsing
-- [sentence-transformers](https://www.sbert.net/) — semantic embeddings (Round 1B only)
-- Docker
+- **Python 3.11** — Primary programming language
+- **PyMuPDF** — PDF parsing and text extraction
+- **Sentence Transformers** — Semantic embeddings for Round 1B
+- **Docker** — Containerization and deployment
 
 ---
 
-## 🔹 RAG Mode — Ask Questions, Get Answers with Sources
+## 📌 Notes
 
-### Overview
+- Round 1A uses rule-based PDF outline extraction.
+- Round 1B uses semantic similarity to identify relevant document sections.
+- Input PDFs should be placed in their respective input directories.
+- Generated JSON files are stored in the `output/` directory.
+- Round 1B requires the embedding model to be available locally when running without internet access.
+- Docker execution uses the dependencies specified in the root `requirements.txt`.
 
-Extends the semantic-search core into a Retrieval-Augmented Generation (RAG) application: ask a natural-language question about one or more PDFs and get an LLM-written answer that is grounded in the documents and cites the pages it used.
+---
 
-```
-PDF(s) → PyMuPDF → Chunking → Sentence Transformers → ChromaDB
-                                                          │
-                      Question → Retriever (top-k) ◄──────┘
-                                     │
-                              Prompt template
-                                     │
-                          LLM (Gemini via LangChain / Ollama / OpenAI)
-                                     │
-                              Answer + Sources
-```
+## 👩‍💻 Author
 
-### Usage
+**Jyoti Patra**
 
-```bash
-pip install -r requirements.txt
-
-python run.py --mode rag \
-    --pdf ./input_pdfs/report.pdf \
-    --question "What were the company's major R&D investments?"
-```
-
-Example output:
-
-```
-Answer:
-The company increased R&D investment primarily in ...
-
-Sources:
-- report.pdf, page 5
-- report.pdf, page 12
-```
-
-Useful options: `--pdf a.pdf b.pdf` or `--pdf_dir ./input_pdfs` (several documents), `--top_k 4`, `--show_context` (print retrieved chunks), `--output answer.json` (save answer, sources and chunks), `--persist_dir .rag_index`.
-
-### Choosing an LLM
-
-| Provider | How to enable | Default model |
-|---|---|---|
-| Gemini (plain HTTP) | `export GEMINI_API_KEY=...` | `gemini-flash-latest` |
-| Gemini via LangChain | `export GEMINI_API_KEY=...`, `pip install -r rag/requirements-langchain.txt`, `--provider langchain-gemini` | `gemini-flash-latest` |
-| OpenAI | `export OPENAI_API_KEY=...` | `gpt-4o-mini` |
-| Ollama (local, free) | run `ollama serve` and `ollama pull llama3.2` | `llama3.2` |
-
-The provider is auto-detected from the API keys (Ollama if none are set); force one with `--provider`. `langchain-gemini` runs `ChatPromptTemplate | ChatGoogleGenerativeAI | StrOutputParser`; retrieval stays in our own retriever so sources can be mapped back to pages. **LangChain needs Python 3.10+**, while the existing Dockerfile uses Python 3.9, so its packages are kept out of the root `requirements.txt` (use the plain `gemini` provider in that image, or bump the base image). Model names change often, so override the default with `--llm_model <name>` or `RAG_LLM_MODEL` if a provider rejects it. Ollama on another host: set `OLLAMA_HOST`.
-
-### Design notes
-
-- **Page-aware chunking:** ~200-word chunks packed from sentences, with ~40 words of overlap. Chunks never cross page boundaries, so every source citation is an exact page.
-- **Persistent index:** embeddings are stored in ChromaDB under `.rag_index/`. A PDF is re-indexed only if its content or the chunking/embedding settings change.
-- **Grounded prompt:** the LLM is told to use only the retrieved excerpts, cite them as `[n]`, and say "The information is not available in the documents." otherwise. The prompt states it explicitly: *Answer only using the provided context. If the answer is not present, say that the information is not available in the documents.* Sources shown are the pages the model actually cited (falling back to all retrieved pages if it cited none).
-- **Same embedding model as Round 1B** (`multi-qa-MiniLM-L6-cos-v1`).
-
-### Limitations
-
-- Scanned/image-only PDFs are not supported (no OCR); they fail with a clear error.
-- Tables and multi-column layouts may chunk imperfectly.
-- Sources are page-level, not sentence-level.
-- RAG mode needs network access for Gemini/OpenAI (or a reachable Ollama server), so it is **not** covered by the offline `--network none` hackathon constraints above. With Docker, run it without `--network none`, e.g.:
-  `docker run --rm -e GEMINI_API_KEY -v $(pwd)/input_pdfs:/app/input_pdfs pdf-analysis-system python run.py --mode rag --pdf /app/input_pdfs/report.pdf -q "..."`
-
-### Verifying answer quality (run on your machine)
-
-`tests/verify_rag.py` asks 5 questions whose answers were read directly from the challenge PDF, plus 3 questions that are *not* in it, and checks: retrieved chunk relevant, answer correct, source page correct, and no made-up answer for the missing facts.
-
-```bash
-export GEMINI_API_KEY=...
-python tests/verify_rag.py --provider langchain-gemini   # full check
-python tests/verify_rag.py --retrieval_only              # retrieval only, no API key needed
-```
-
-### Tests
-
-```bash
-pip install pytest
-python -m pytest tests/test_rag.py -q
-```
-The tests use a fake embedder and a fake LLM, so they run offline without downloading any model.
+GitHub: [@jyoti0828](https://github.com/jyoti0828)
